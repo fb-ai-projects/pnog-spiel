@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Die Tour – das PNOG-Spiel</title>
+  <meta name="description" content="Ein Dienstag im Pflegedienst. Mit Eilmeldungen aus Berlin. Ein Satire-Spiel vom Pflegeunternehmer-Kreis.">
+  <meta property="og:title" content="Die Tour – überlebst du das PNOG?">
+  <meta property="og:description" content="Ein Dienstag im Pflegedienst. Mit Eilmeldungen aus Berlin. Satire-Spiel vom Pflegeunternehmer-Kreis.">
+  <meta name="theme-color" content="#14213d">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./js/lib/three.module.js" } }</script>
+</head>
+<body>
+  <canvas id="welt" aria-label="Spielfeld: Pflegeauto auf der Tour"></canvas>
+
+  <!-- Anzeige während der Fahrt -->
+  <div id="hud" hidden>
+    <div class="hud-zeile">
+      <div class="fortschritt" role="progressbar" aria-label="Weg bis zum Feierabend" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="wegMeter">
+        <span class="fs-text"><b id="uhr">06:00</b> · bis Feierabend</span>
+        <div class="fs-bahn"><div id="weg"></div><span id="wegAuto" class="fs-auto"></span></div>
+      </div>
+      <button class="mini" id="ton" aria-label="Ton einschalten" aria-pressed="false">Ton aus</button>
+    </div>
+    <div class="nerven" role="meter" aria-label="Nerven" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="nervenMeter">
+      <span>Nerven</span><div class="balken"><div id="nerven"></div></div>
+      <span class="zaehler"><b id="klienten">0</b> versorgt</span>
+    </div>
+  </div>
+
+  <div id="ticker" hidden aria-live="assertive">
+    <div class="ticker-kopf">KREIS-FUNK · EILMELDUNG AUS BERLIN</div>
+    <div class="ticker-text" id="tickerText"></div>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+  <div id="pop" aria-hidden="true"></div>
+  <div id="bossRuf" aria-live="assertive"></div>
+
+  <button id="joker" hidden aria-label="Kreis-Joker einsetzen">
+    <span class="joker-name">Kreis-Joker</span>
+    <span class="joker-zahl" id="jokerZahl">0</span>
+  </button>
+
+  <div id="hinweis" hidden>Wischen oder links/rechts tippen</div>
+
+  <!-- Startbildschirm -->
+  <section class="ebene" id="start">
+    <div class="karte">
+      <p class="absender">Ein Spiel vom Pflegeunternehmer-Kreis</p>
+      <h1>Die Tour</h1>
+      <p class="unterzeile">Ein Dienstag im Pflegedienst.<br>Mit Eilmeldungen aus Berlin.</p>
+      <p class="ziel"><b>Ziel:</b> Komm bis zum Feierabend, ohne dass dir die Nerven reißen. Um 18 Uhr wartet das PNOG.</p>
+      <div class="legende">
+        <div><span class="punkt gut">+</span><b>Einsammeln</b><br>Klienten, Kaffee, Kuchen, Kreis-Joker</div>
+        <div><span class="punkt boese">!</span><b>Ausweichen</b><br>MD, Kasse, Formulare, Blitzer</div>
+      </div>
+      <p class="steuerung"><b>Steuern:</b> nach links oder rechts wischen oder tippen.</p>
+      <button class="gross" id="los">Losfahren</button>
+      <p class="kleingedruckt">Satire. Alle Figuren sind erfunden. Ähnlichkeiten mit echter Gesetzgebung sind leider beabsichtigt.<br>
+        <a id="impressum1" href="#" target="_blank" rel="noopener">Impressum</a> · <a id="datenschutz1" href="#" target="_blank" rel="noopener">Datenschutz</a></p>
+    </div>
+  </section>
+
+  <!-- Abspann -->
+  <section class="ebene" id="ende" hidden role="dialog" aria-modal="true" aria-labelledby="endeTitel">
+    <div class="karte">
+      <p class="absender" id="endeKopf">Feierabend</p>
+      <h2 id="endeTitel"></h2>
+      <p class="unterzeile" id="endeUnter"></p>
+      <div class="bilanz">
+        <div><b id="eKlienten">0</b><span>versorgt</span></div>
+        <div><b id="eEuro">0 €</b><span>Konto</span></div>
+        <div><b id="eNerven">0</b><span>Nerven</span></div>
+      </div>
+      <div class="typ"><span>Dein Typ</span><b id="eTyp"></b><p id="eTypText"></p></div>
+      <div class="kreis-box">
+        <b id="kreisTitel"></b>
+        <p class="kreis-text" id="kreisText"></p>
+      </div>
+      <a class="gross gruen-knopf" id="kreisKnopf" href="#" target="_blank" rel="noopener"></a>
+      <div class="teilen-box" id="teilenBox">
+        <p>Kennst du andere Pflegeunternehmer, die genau solche Tage haben? Schick ihnen das Spiel.</p>
+        <a class="zweit" id="teilen" href="#" target="_blank" rel="noopener">Spiel per WhatsApp weiterschicken</a>
+      </div>
+      <button class="textlink" id="nochmal">Nochmal fahren</button>
+      <p class="kleingedruckt"><a id="impressum2" href="#" target="_blank" rel="noopener">Impressum</a> · <a id="datenschutz2" href="#" target="_blank" rel="noopener">Datenschutz</a></p>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
