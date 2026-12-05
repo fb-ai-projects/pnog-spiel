@@ -2,6 +2,10 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Ohne Schrägstrich am Ende würden die Dateien des Spiels nicht gefunden
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) location.replace(location.pathname + '/' + location.search);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Die Tour – das PNOG-Spiel</title>
   <meta name="description" content="Ein Dienstag im Pflegedienst. Mit Eilmeldungen aus Berlin. Ein Satire-Spiel vom Pflegeunternehmer-Kreis.">
