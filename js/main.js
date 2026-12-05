@@ -407,7 +407,9 @@ function pop(text) {
   p.className = text.startsWith('+') ? 'gut' : '';
   void p.offsetWidth;
   p.classList.add('da');
+  popZeit = 0.7;
 }
+let popZeit = 0;
 function uhrText(min) {
   const m = Math.round(min);
   return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -630,8 +632,9 @@ function bossUpdate(dt) {
       nerven(-8);
       pop('Nerven –8');
     }
-    if (ph === 2) rest.nebel = 9;
+    if (ph === 2) rest.nebel = 4.5; // kurz genug, dass der Konvoi in Phase 3 sichtbar ist
     if (ph === 3) {
+      rest.phasenStart3 = rest.bossZeit;
       if (s.joker < 1) { s.joker = 1; toast('Nachricht aus dem Kreis: „Brauchst du Hilfe?“ Joker +1', 'gut'); }
       $('joker').classList.add('ruft');
     }
@@ -676,6 +679,7 @@ function update(dt) {
   // Zeitgeber
   for (const k of ['brems', 'unverwundbar', 'tempo', 'nebel', 'sperre', 'wackeln', 'hinweis', 'zeitlupe']) rest[k] = Math.max(0, rest[k] - dt);
   if (rest.ticker > 0) { rest.ticker -= dt; if (rest.ticker <= 0) $('ticker').hidden = true; }
+  if (popZeit > 0) { popZeit -= dt; if (popZeit <= 0) $('pop').classList.remove('da'); }
   if (toastZeit > 0) { toastZeit -= dt; if (toastZeit <= 0) $('toast').classList.remove('da'); }
   if (rufZeit > 0) { rufZeit -= dt; if (rufZeit <= 0) $('bossRuf').classList.remove('da'); }
   $('hinweis').hidden = !(spielt && rest.hinweis > 0);
@@ -722,6 +726,8 @@ function update(dt) {
     if (zettel.visible) { zettel.position.x += dt * 2.5; zettel.rotation.y = Math.sin(rest.sieg * 8) * 0.3; }
     if (rest.sieg > 4.2) ende(true);
   }
+
+  if (autopilotAn && (modus === 'fahrt' || modus === 'boss')) autopilot(dt);
 
   // Auto
   const zielX = SPUREN[s.spur];
@@ -871,7 +877,7 @@ function ende(gewonnen) {
     $('kreisTitel').textContent = 'Kennst du solche Tage?';
     $('kreisText').textContent = 'Im Pflegeunternehmer-Kreis tauschen sich rund 200 Inhaber und Geschäftsführer aus der Pflege genau darüber aus: Kasse, MD, Personal, PNOG. Eine kostenlose WhatsApp-Gruppe. Du fragst, Kollegen antworten.';
     $('kreisKnopf').textContent = 'Kostenlos in den Pflegeunternehmer-Kreis';
-    $('kreisKnopf').href = E.kreisUrl;
+    $('kreisKnopf').href = werbung ? E.kreisUrlWerbung : E.kreisUrl;
     $('teilenBox').hidden = werbung;
     $('teilen').href = waLink;
   }
@@ -890,9 +896,46 @@ function modusNachEnde() {
   }, 300);
 }
 
-requestAnimationFrame(schleife);
+// ---------- Autopilot und Bild-für-Bild-Aufnahme (nur für Trailer, per URL) ----------
+const such = new URLSearchParams(location.search);
+const autopilotAn = such.has('autopilot');
+const chaos = such.get('autopilot') === 'chaos';
+const ap = { warte: 0, unaufmerksam: 0, naechsteUnachtsamkeit: 6, jokerMitte: false };
+function autopilot(dt) {
+  ap.warte -= dt;
+  if (modus === 'boss' && rest.phase === 3 && s.joker > 0 && rest.bossZeit > rest.phasenStart3 + 1.2) jokerEinsetzen();
+  if (chaos) {
+    ap.naechsteUnachtsamkeit -= dt;
+    if (ap.naechsteUnachtsamkeit <= 0) { ap.unaufmerksam = 1.4; ap.naechsteUnachtsamkeit = zufall(7, 10); }
+    ap.unaufmerksam -= dt;
+  }
+  const wert = [0, 0, 0];
+  for (const d of dinge) {
+    if (d.erledigt || d.art === 'deko' || d.z < -32 || d.z > 1) continue;
+    const sp = SPUREN.indexOf(d.x);
+    if (sp < 0) continue;
+    const nah = 1 + (32 + d.z) / 32;
+    if (d.art === 'hindernis') {
+      wert[sp] -= (ap.unaufmerksam > 0 ? 0 : 12) * nah;
+      if (!ap.jokerMitte && modus === 'fahrt' && s.joker > 0 && s.tagZeit > 30 && d.z > -14 && sp === s.spur) { ap.jokerMitte = true; jokerEinsetzen(); }
+    }
+    if (d.art === 'klient') wert[sp] += 4 * nah;
+    if (d.art === 'pickup') wert[sp] += 3 * nah;
+  }
+  wert[s.spur] += 0.8;
+  const beste = wert.indexOf(Math.max(...wert));
+  if (beste !== s.spur && ap.warte <= 0) { spurWechsel(Math.sign(beste - s.spur)); ap.warte = 0.22; }
+}
+const aufnahme = such.has('aufnahme');
+if (aufnahme) {
+  document.body.classList.add('aufnahme');
+  window.__bild = (n = 1) => { for (let i = 0; i < n; i++) update(1 / 30); renderer.render(szene, kamera); return modus; };
+} else {
+  requestAnimationFrame(schleife);
+}
 
 // Für Tests: ?test springt direkt in eine Phase (z. B. ?test=boss)
+if (such.has('aufnahme') && such.has('losfahren')) spielStart();
 const test = new URLSearchParams(location.search).get('test');
 if (test) {
   spielStart();

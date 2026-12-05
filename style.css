@@ -182,3 +182,8 @@ h2 { font-size: 26px; margin: 6px 0 12px; line-height: 1.2; }
 @media (min-width: 700px) {
   #ticker { left: 50%; right: auto; width: 520px; transform: translateX(-50%); animation: none; }
 }
+
+/* Bild-für-Bild-Aufnahme für Trailer: keine Echtzeit-Animationen */
+body.aufnahme *, body.aufnahme *::before, body.aufnahme *::after { animation: none !important; transition: none !important; }
+body.aufnahme #pop.da { opacity: 1; transform: translate(-50%, -20px); }
+body.aufnahme #bossRuf.da { opacity: 1; }

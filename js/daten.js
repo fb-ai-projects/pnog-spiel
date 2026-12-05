@@ -2,8 +2,9 @@
 // Ändert die Politik wieder etwas, wird nur diese Datei angepasst.
 
 export const EINSTELLUNGEN = {
-  // Ziel des Kreis-Knopfs. Eigene Landingpage-Variante für das Spiel wäre besser messbar.
+  // Ziel des Kreis-Knopfs: organisch auf Variante B, aus Anzeigen (?ad in der Adresse) auf Variante A.
   kreisUrl: 'https://lp.felixbuba.de/pflegeunternehmer-kreis-b?quelle=pnog-spiel',
+  kreisUrlWerbung: 'https://lp.felixbuba.de/pflegeunternehmer-kreis-a?quelle=pnog-spiel-ad',
   impressumUrl: 'https://felixbuba.de/impressum',
   datenschutzUrl: 'https://felixbuba.de/datenschutz',
   // Wer das Spiel mit ?kreis in der Adresse öffnet, sieht das Ende für Mitglieder.
@@ -18,7 +19,7 @@ export const EILMELDUNGEN = [
   { bei: 12, text: 'Entlastungsbetrag bei Pflegegrad 1 wird gestrichen.', wirkung: 'streichen' },
   { bei: 22, text: 'Kommando zurück: Er bleibt. Vorerst.', wirkung: 'zurueck' },
   { bei: 34, text: 'Neu: Sozialraumbudget. Wie es geht? Klären wir später.', wirkung: 'nebel' },
-  { bei: 46, text: 'Umstellung schon zum Jahreswechsel. Details folgen.', wirkung: 'tempo' },
+  { bei: 46, text: 'Einigung: Sozialraumbudget gestrichen. Die 131 € nach § 45b bleiben.', wirkung: 'tempo' },
 ];
 
 // Hindernisse mit echten Problemen aus Umfrage und Chat des Pflegeunternehmer-Kreises (umformuliert).
